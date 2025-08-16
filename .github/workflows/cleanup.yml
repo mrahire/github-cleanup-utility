@@ -1,0 +1,36 @@
+name: GitHub Cleanup
+
+on:
+  schedule:
+    - cron: "0 1 * * *"   # daily at 01:00 UTC
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run cleanup
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ORG_NAME: ${{ vars.ORG_NAME }}
+          SMTP_SERVER: ${{ vars.SMTP_SERVER }}
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          EMAIL_TO: ${{ vars.EMAIL_TO }}
+          PR_STALE_DAYS: ${{ vars.PR_STALE_DAYS }}
+          PR_CLOSE_DAYS: ${{ vars.PR_CLOSE_DAYS }}
+          BRANCH_REMINDER_DAYS: ${{ vars.BRANCH_REMINDER_DAYS }}
+          BRANCH_DELETE_DAYS: ${{ vars.BRANCH_DELETE_DAYS }}
+          DRY_RUN: ${{ vars.DRY_RUN }}
+        run: python -m cleanup.main
